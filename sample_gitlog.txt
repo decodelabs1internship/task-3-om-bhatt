@@ -1,0 +1,183 @@
+commit 8f3d1b9a2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f
+Author: Alex Mercer <alex@company.com>
+Date:   2026-06-10 10:15:30 +0530
+
+    feat: integrate database caching layers with redis
+
+124     12      src/core/db.js
+45      3       src/core/router.js
+12      1       src/index.js
+
+commit 7e2d1c8b2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e7e
+Author: Sarah Connor <sarah@company.com>
+Date:   2026-06-09 23:45:12 +0530
+
+    fix: critical race condition in job queue worker
+
+28      14      src/jobs/worker.js
+4       2       src/core/db.js
+
+commit 6d1c0b7a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e7d
+Author: Alex Mercer <alex@company.com>
+Date:   2026-06-09 16:30:22 +0530
+
+    refactor: deprecate legacy user authentication flow
+
+5       150     src/auth/legacy.js
+88      4       src/auth/oauth.js
+15      5       src/core/router.js
+
+commit 5c0b9a6a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e7c
+Author: David Lightman <david@company.com>
+Date:   2026-06-08 02:15:00 +0530
+
+    feat: add rate limiting middleware for public endpoints
+
+42      0       src/middleware/rateLimit.js
+8       2       src/core/router.js
+
+commit 4b9a8f5a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e7b
+Author: Alex Mercer <alex@company.com>
+Date:   2026-06-07 14:10:45 +0530
+
+    docs: document redis caching strategy and endpoints
+
+112     0       README.md
+15      0       docs/architecture.md
+
+commit 3a8f7e4a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e7a
+Author: Sarah Connor <sarah@company.com>
+Date:   2026-06-05 09:20:10 +0530
+
+    feat: add docker-compose configs for dev environment
+
+62      0       docker-compose.yml
+14      8       Dockerfile
+
+commit 297e6d3a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e79
+Author: Alex Mercer <alex@company.com>
+Date:   2026-06-04 17:55:00 +0530
+
+    fix: correct json parsing exceptions on webhooks
+
+14      2       src/webhooks/stripe.js
+3       1       src/core/router.js
+
+commit 186d5c2a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e78
+Author: Alex Mercer <alex@company.com>
+Date:   2026-06-03 11:22:15 +0530
+
+    feat: add schema migrations for transactions
+
+230     0       src/core/migrations/002_transactions.sql
+4       0       src/core/db.js
+
+commit 075c4b1a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e77
+Author: David Lightman <david@company.com>
+Date:   2026-06-02 15:40:00 +0530
+
+    feat: build responsive user profile components
+
+215     8       src/ui/Profile.jsx
+48      12      src/ui/styles/profile.css
+2       1       src/core/router.js
+
+commit f64b3a0a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e76
+Author: Alex Mercer <alex@company.com>
+Date:   2026-06-01 10:05:12 +0530
+
+    perf: index transaction table by user_id and timestamp
+
+4       0       src/core/migrations/002_transactions.sql
+18      2       src/core/db.js
+
+commit e53b2a9a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e75
+Author: Alex Mercer <alex@company.com>
+Date:   2026-05-30 14:20:44 +0530
+
+    fix: resolve memory leak in session management
+
+8       42      src/auth/session.js
+2       1       src/core/router.js
+
+commit d42b1a8a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e74
+Author: Sarah Connor <sarah@company.com>
+Date:   2026-05-29 16:50:30 +0530
+
+    chore: configure github actions ci build checks
+
+45      0       .github/workflows/ci.yml
+
+commit c31b0a7a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e73
+Author: Alex Mercer <alex@company.com>
+Date:   2026-05-28 11:00:25 +0530
+
+    feat: support dual currencies in billing systems
+
+82      5       src/billing/currency.js
+14      2       src/core/db.js
+9       3       src/core/router.js
+
+commit b20a9f6a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e72
+Author: Alex Mercer <alex@company.com>
+Date:   2026-05-26 15:35:10 +0530
+
+    refactor: modularize api request controllers
+
+2       110     src/api/legacy_controllers.js
+92      4       src/api/v1/users.js
+84      2       src/api/v1/billing.js
+6       1       src/core/router.js
+
+commit a19f8e5a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e71
+Author: Sarah Connor <sarah@company.com>
+Date:   2026-05-25 22:15:30 +0530
+
+    fix: correct CORS headers on public endpoints
+
+12      2       src/core/router.js
+
+commit 908f7d4a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e70
+Author: Alex Mercer <alex@company.com>
+Date:   2026-05-25 10:30:15 +0530
+
+    feat: seed database tables with dummy entries
+
+54      0       src/core/migrations/001_initial.sql
+12      0       src/core/db.js
+
+commit 8f7e6d3a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e69
+Author: Sarah Connor <sarah@company.com>
+Date:   2026-05-22 17:45:00 +0530
+
+    infra: initialize terraform templates for staging env
+
+140     0       terraform/staging/main.tf
+52      0       terraform/staging/variables.tf
+
+commit 7e6d5c2a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e68
+Author: Alex Mercer <alex@company.com>
+Date:   2026-05-20 14:12:10 +0530
+
+    feat: set up express router configs and logs
+
+38      0       src/core/router.js
+12      0       src/index.js
+
+commit 6d5c4b1a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e67
+Author: Alex Mercer <alex@company.com>
+Date:   2026-05-18 11:30:45 +0530
+
+    feat: initial schema modeling for database initializations
+
+95      0       src/core/migrations/001_initial.sql
+8       0       src/core/db.js
+
+commit 5d4c3b0a2a3d4e5f6a7b8c9d0e1f2a3b4c5d6e66
+Author: Sarah Connor <sarah@company.com>
+Date:   2026-05-15 16:10:00 +0530
+
+    chore: initialize repository setup with gitignore
+
+24      0       .gitignore
+5       0       README.md

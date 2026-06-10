@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitDeck — Interactive Git Repository Analytics</title>
+  <meta name="description" content="Parse your git log files to instantly visualize code churn, file touch frequencies, developer stats, and health diagnostics.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+        <div class="logo-icon">G</div>
+        <span>GitDeck<span>.io</span></span>
+      </div>
+      <div class="nav-badge">
+        Repo Health Cockpit
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main>
+    <!-- Hero / File Upload Section -->
+    <section class="hero-section" id="intro-container">
+      <div class="hero-text">
+        <h1>Interactive Git Analytics & Health Deck</h1>
+        <p>Gain insights into author contributions, file hotspots, code churn patterns, and team collaboration dynamics. Simply run the log command in your codebase and upload the output.</p>
+        
+        <!-- Instruction Terminal Block -->
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">1. Generate your Git Log file:</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Run this standard command in your repository terminal to export logs with file modifications stats:</p>
+          <div class="terminal-block">
+            <span id="git-command-text">git log --numstat --date=iso > gitlog.txt</span>
+            <span class="terminal-copy" id="copy-btn" title="Copy to clipboard">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
+          <button class="btn btn-primary" id="load-sample-btn">⚡ Run with Sample Data</button>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">or drag your log into the dashboard</span>
+        </div>
+      </div>
+
+      <!-- Drag & Drop container -->
+      <div class="glass-panel drop-zone" id="drop-zone">
+        <div class="drop-zone-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+        </div>
+        <h3>Drop gitlog.txt here</h3>
+        <p>Supports plain text export logs (.txt, .log)</p>
+        <div class="drop-zone-divider">or</div>
+        <button class="btn btn-secondary">Browse Local Files</button>
+        <input type="file" id="file-input" style="display: none;" accept=".txt,.log">
+      </div>
+    </section>
+
+    <!-- Dashboard KPI Banner (Initially Hidden) -->
+    <section class="kpi-section" id="kpi-section">
+      <div class="kpi-card glass-panel">
+        <div class="kpi-header">
+          <span>Commits</span>
+          <span class="kpi-header-icon">📝</span>
+        </div>
+        <div class="kpi-value" id="kpi-commits">0</div>
+        <div class="kpi-footer">Total commit modifications</div>
+      </div>
+      <div class="kpi-card glass-panel">
+        <div class="kpi-header">
+          <span>Additions</span>
+          <span class="kpi-header-icon" style="color: var(--success);">📈</span>
+        </div>
+        <div class="kpi-value" id="kpi-additions" style="color: var(--success);">+0</div>
+        <div class="kpi-footer">Lines of code written</div>
+      </div>
+      <div class="kpi-card glass-panel">
+        <div class="kpi-header">
+          <span>Deletions</span>
+          <span class="kpi-header-icon" style="color: var(--danger);">📉</span>
+        </div>
+        <div class="kpi-value" id="kpi-deletions" style="color: var(--danger);">-0</div>
+        <div class="kpi-footer">Lines of code removed</div>
+      </div>
+      <div class="kpi-card glass-panel">
+        <div class="kpi-header">
+          <span>Active Authors</span>
+          <span class="kpi-header-icon">👥</span>
+        </div>
+        <div class="kpi-value" id="kpi-authors">0</div>
+        <div class="kpi-footer">Unique code authors</div>
+      </div>
+      <div class="kpi-card glass-panel">
+        <div class="kpi-header">
+          <span>Time Range</span>
+          <span class="kpi-header-icon">📅</span>
+        </div>
+        <div class="kpi-value" id="kpi-range" style="font-size: 1.1rem; font-weight: 600; padding: 0.6rem 0;">N/A</div>
+        <div class="kpi-footer">Repository active dates</div>
+      </div>
+    </section>
+
+    <!-- Interactive Dashboard Deck (Initially Hidden) -->
+    <section class="dashboard-deck" id="dashboard-deck">
+      <div class="deck-nav-wrapper">
+        <ul class="deck-nav">
+          <li class="deck-tab active" id="tab-contributions">Contributions</li>
+          <li class="deck-tab" id="tab-churn">Code Churn Timeline</li>
+          <li class="deck-tab" id="tab-hotspots">Code Hotspots</li>
+          <li class="deck-tab" id="tab-punchcard">Punch Card</li>
+          <li class="deck-tab" id="tab-diagnostics">Health Diagnostics</li>
+        </ul>
+      </div>
+
+      <!-- Tab Panels -->
+      <!-- Panel 1: Contributions -->
+      <div class="deck-panel active" id="panel-contributions">
+        <div class="analytics-grid">
+          <div class="glass-panel panel-card">
+            <div class="card-title-block">
+              <h3>Author Leaderboard</h3>
+              <p>Breakdown of commit count and total code volume per author</p>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Developer</th>
+                    <th>Commits</th>
+                    <th>Additions</th>
+                    <th>Deletions</th>
+                  </tr>
+                </thead>
+                <tbody id="contributions-table-body">
+                  <!-- JS populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="glass-panel panel-card">
+            <div class="card-title-block">
+              <h3>Commit Share</h3>
+              <p>Proportion of total commits per developer</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="contributions-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Code Churn Timeline -->
+      <div class="deck-panel" id="panel-churn">
+        <div class="analytics-grid-single">
+          <div class="glass-panel panel-card">
+            <div class="card-title-block">
+              <h3>Code Churn over Time</h3>
+              <p>Daily breakdown of lines added vs. lines deleted, showing active development waves</p>
+            </div>
+            <div class="chart-wrapper" style="height: 420px;">
+              <canvas id="churn-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Code Hotspots -->
+      <div class="deck-panel" id="panel-hotspots">
+        <div class="analytics-grid">
+          <div class="glass-panel panel-card">
+            <div class="card-title-block">
+              <h3>Modified Files Leaderboard</h3>
+              <p>Top files by edit frequency (touches), indicating structural hot spots</p>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File Path</th>
+                    <th>Touches</th>
+                    <th>Additions</th>
+                    <th>Deletions</th>
+                  </tr>
+                </thead>
+                <tbody id="hotspots-table-body">
+                  <!-- JS populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="glass-panel panel-card">
+            <div class="card-title-block">
+              <h3>Top Hotspots</h3>
+              <p>Top 10 touched files in codebase</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="hotspots-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Punch Card Heatmap -->
+      <div class="deck-panel" id="panel-punchcard">
+        <div class="analytics-grid-single">
+          <div class="glass-panel panel-card">
+            <div class="card-title-block">
+              <h3>Weekly Commit Cadence</h3>
+              <p>Commits categorized by day of week and hour of day (size indicates relative commit density)</p>
+            </div>
+            <div class="punch-card-wrapper">
+              <div class="punch-card-grid" id="punchcard-grid-container">
+                <!-- JS Populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 5: AI Health Diagnostics -->
+      <div class="deck-panel" id="panel-diagnostics">
+        <div class="health-diagnostics-deck">
+          <!-- Card 1: Bus Factor -->
+          <div class="health-card glass-panel" id="health-bus">
+            <div class="health-status-bar">
+              <span class="health-status-tag">Status</span>
+              <span style="font-size: 1.25rem;">🚌</span>
+            </div>
+            <div class="health-card-body">
+              <h4>Knowledge Dependency (Truck Factor)</h4>
+              <p>Diagnostic text here...</p>
+              <div class="health-impact-box">
+                <span class="health-impact-label">Key Metric</span>
+                <span class="health-impact-value">Loading...</span>
+              </div>
+            </div>
+            <div class="health-recommendation">
+              <span class="health-rec-label">💡 Recommendation</span>
+              <span class="health-rec-text">Loading...</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Stability -->
+          <div class="health-card glass-panel" id="health-stability">
+            <div class="health-status-bar">
+              <span class="health-status-tag">Status</span>
+              <span style="font-size: 1.25rem;">🔧</span>
+            </div>
+            <div class="health-card-body">
+              <h4>Codebase Refactoring & Hotspots</h4>
+              <p>Diagnostic text here...</p>
+              <div class="health-impact-box">
+                <span class="health-impact-label">Key Metric</span>
+                <span class="health-impact-value">Loading...</span>
+              </div>
+            </div>
+            <div class="health-recommendation">
+              <span class="health-rec-label">💡 Recommendation</span>
+              <span class="health-rec-text">Loading...</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Work Rhythm -->
+          <div class="health-card glass-panel" id="health-rhythm">
+            <div class="health-status-bar">
+              <span class="health-status-tag">Status</span>
+              <span style="font-size: 1.25rem;">🕰️</span>
+            </div>
+            <div class="health-card-body">
+              <h4>Work Schedule & Rhythm Balance</h4>
+              <p>Diagnostic text here...</p>
+              <div class="health-impact-box">
+                <span class="health-impact-label">Key Metric</span>
+                <span class="health-impact-value">Loading...</span>
+              </div>
+            </div>
+            <div class="health-recommendation">
+              <span class="health-rec-label">💡 Recommendation</span>
+              <span class="health-rec-text">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-logo">
+        GitDeck<span>.io</span>
+      </div>
+      <p class="footer-text">Visual Codebase Intelligence Cockpit · Local Static Mode</p>
+      <p class="footer-copyright">&copy; 2026 GitDeck.io. No source files are sent to servers.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notifier -->
+  <div class="toast" id="toast">
+    <span class="toast-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+    </span>
+    <span class="toast-message"></span>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Copy Command logic
+    const copyBtn = document.getElementById("copy-btn");
+    copyBtn.addEventListener("click", () => {
+      const cmdText = document.getElementById("git-command-text").textContent;
+      navigator.clipboard.writeText(cmdText).then(() => {
+        showToast("📋 Command copied to clipboard!");
+      }).catch(err => {
+        console.error("Failed to copy text: ", err);
+      });
+    });
+  </script>
+</body>
+</html>
